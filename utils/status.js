@@ -98,15 +98,14 @@ export function getStatusEmbed(client) {
 
   const embed = new EmbedBuilder()
     .setTitle('Sudo — Status')
-    .setDescription('Live status information about the Sudo bot')
-    .addFields(
-      { name: 'Uptime', value: prettyUptime(client.uptime ?? 0), inline: true },
-      { name: 'Guilds', value: String(guilds), inline: true },
-      { name: 'Cached Users', value: String(users), inline: true },
-      { name: 'Activity', value: activityText, inline: false },
-      { name: 'Memory (RSS / Heap)', value: `${rssMB} MB / ${heapMB} MB`, inline: true },
-      { name: 'Node', value: process.version, inline: true },
-      { name: 'Host', value: os.platform() + ' • ' + os.arch(), inline: true }
+    .setDescription(
+      `**uptime** — ${prettyUptime(client.uptime ?? 0)}\n` +
+      `**guilds** — ${guilds}\n` +
+      `**users** — ${users}\n` +
+      `**memory** — ${rssMB}MB / ${heapMB}MB (rss / heap)\n` +
+      `**node** — ${process.version}\n` +
+      `**host** — ${os.platform()} ${os.arch()}\n` +
+      `**activity** — ${activityText}`
     )
     .setFooter({ text: 'Sudo • status' })
     .setTimestamp();

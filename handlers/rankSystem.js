@@ -15,10 +15,19 @@ const RANKS = [
 ];
 
 const RANK_UP_MESSAGES = {
-  User:   `\`\`\`\n> sudo grant-access --rank=User\nAccess level updated.\nYou've used Sudo 10 times.\nYou are now a User. The bar was low. You cleared it.\n\`\`\``,
-  Sudoer: `\`\`\`\n> sudo grant-access --rank=Sudoer\n50 commands executed.\nYou are a Sudoer now.\nThe bot sees you slightly differently. Not much. But slightly.\n\`\`\``,
-  Root:   `\`\`\`\n> sudo grant-access --rank=Root\n150 commands.\nRoot access unlocked.\nOccasional responses may feel different. Don't read into it too much.\n\`\`\``,
-  God:    `\`\`\`\n> sudo grant-access --rank=God\n500 commands.\nYou are a God.\n\nSeriously though — go outside.\n\`\`\``,
+  User:
+    '**Access level updated.**\n' +
+    "You've used Sudo 10 times. You are now a *User*. The bar was low. You cleared it.",
+  Sudoer:
+    '**50 commands executed.**\n' +
+    'You are a *Sudoer* now. The bot sees you slightly differently. Not much. But slightly.',
+  Root:
+    '**Root access unlocked.**\n' +
+    "150 commands. Occasional responses may feel different. Don't read into it too much.",
+  God:
+    '**You are a God.**\n' +
+    '500 commands.\n' +
+    '*Seriously though — go outside.*',
 };
 
 // ── I/O ───────────────────────────────────────────────────────────────────────

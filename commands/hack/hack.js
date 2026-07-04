@@ -1,4 +1,5 @@
 import { createResponse } from '../../utils/response.js';
+import { actionLine, stepLine, gauge, escapeMd } from '../../utils/terminal.js';
 import { setTimeout as wait } from 'node:timers/promises';
 
 export default {
@@ -7,7 +8,7 @@ export default {
     async execute(message, args) {
         if (!args.length) {
             return message.channel.send(createResponse({
-                title: 'Error',
+                title: '✗ Error',
                 description: 'Please specify a user to hack!\nUsage: $sudo hack <user>',
                 color: 0xff0000
             }));
@@ -69,15 +70,17 @@ export default {
 
         if (!target) {
             return message.channel.send(createResponse({
-                title: 'Error',
-                description: `Could not find **${targetArg}**. Try their exact username, nickname, ID, or @mention them.`,
+                title: '✗ Error',
+                description: `Could not find **${escapeMd(targetArg)}**. Try their exact username, nickname, ID, or @mention them.`,
                 color: 0xff0000
             }));
         }
 
+        const actionText = `sudo hack ${escapeMd(target.username)}`;
+
         const statusMsg = await message.channel.send(createResponse({
-            title: 'HACKING IN PROGRESS',
-            description: `Starting hack on ${target.username}...`,
+            title: '⚠ HACKING IN PROGRESS',
+            description: actionLine(actionText) + '\n' + stepLine('Starting hack...', { active: true }),
             color: 0xff0000
         }));
 
@@ -94,33 +97,44 @@ export default {
             `Installing backdoor...`,
             `Found gaming history...`,
             `Checking browser history...`,
-            `Hack complete on ${target.username}`
+            `Hack complete on ${escapeMd(target.username)}`
         ];
 
         const fakeInfo = [
-            `*Email:* ${target.username.toLowerCase().replace(/\s+/g, '')}${Math.floor(Math.random() * 999)}@fakehack.net`,
-            `*Password:* ${Array(12).fill('*').join('')}`,
-            `*IP Address:* ${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`,
-            `*Most visited website:* DankMemes.com`,
-            `*Browser history:* Cleared (too embarrassing to show)`,
-            `*Discord password attempts:* ${Math.floor(Math.random() * 100)} failed logins`,
-            `*Currently watching:* How to Treat a Wife? (Tab open for 3 days)`,
-            `*System:* Running on Windows 95 with 256MB RAM`,
-            `**Last Google Search:** "How to make sandwiches"`,
+            ['email',    `${target.username.toLowerCase().replace(/\s+/g, '')}${Math.floor(Math.random() * 999)}@fakehack.net`],
+            ['password', Array(12).fill('*').join('')],
+            ['ip',       `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`],
+            ['top site', 'DankMemes.com'],
+            ['history',  'cleared (too embarrassing to show)'],
+            ['logins',   `${Math.floor(Math.random() * 100)} failed attempts`],
+            ['watching', 'How to Treat a Wife? (same tab, 3 days)'],
+            ['system',   'Windows 95, 256MB RAM'],
+            ['search',   '"how to make sandwiches"'],
         ];
 
-        for (const line of progressMessages) {
+        const doneLines = [];
+        for (let i = 0; i < progressMessages.length; i++) {
             await wait(1500);
+            const pips = gauge(Math.round(((i + 1) / progressMessages.length) * 10), 10);
+            const body = [
+                actionLine(actionText),
+                ...doneLines,
+                `${stepLine(progressMessages[i], { active: true })}  ${pips}`,
+            ].join('\n');
             await statusMsg.edit(createResponse({
-                title: 'HACKING IN PROGRESS',
-                description: line,
+                title: '⚠ HACKING IN PROGRESS',
+                description: body,
                 color: 0xff0000
             }));
+            doneLines.push(stepLine(progressMessages[i]));
         }
 
         await statusMsg.edit(createResponse({
-            title: 'HACK COMPLETE',
-            description: `Successfully infiltrated ${target.username}'s system!\n\n**Leaked Data:**\n${fakeInfo.join('\n')}\n\n[This is just for fun! No actual hacking occurred]`,
+            title: '✓ HACK COMPLETE',
+            description:
+                [actionLine(actionText), ...doneLines].join('\n') + '\n\n' +
+                fakeInfo.map(([label, value]) => `**${label}** — ${escapeMd(value)}`).join('\n') +
+                '\n\n*Just a bit — no actual hacking occurred.*',
             color: 0x00ff00
         }));
     },

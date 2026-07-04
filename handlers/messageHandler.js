@@ -4,6 +4,7 @@ import { checkSignal, handleSignal } from './moderationHandler.js';
 import { logUnknownCommand } from './unknownLogger.js';
 import { recordUse, getUserRank } from './rankSystem.js';
 import { generateResponse } from './responseGenerator.js';
+import { lightLine, gauge, escapeMd } from '../utils/terminal.js';
 
 const PREFIX   = '$sudo';
 const OWNER_ID = process.env.OWNER_ID ?? null;
@@ -31,11 +32,6 @@ function pickResponse(cmd, cmdName, userId, rankInfo) {
   if (rankInfo.rankIndex >= 3 && Math.random() < 0.08) return `[ROOT] ${base}`;
 
   return base;
-}
-
-// ── Rank display ──────────────────────────────────────────────────────────────
-function rankBar(rankIndex) {
-  return ['▰','▰','▰','▰','▰'].map((on, i) => i <= rankIndex ? on : '▱').join('');
 }
 
 // ── Safe reply ────────────────────────────────────────────────────────────────
@@ -112,17 +108,17 @@ export function registerMessageHandler(client) {
       if (cmdLow === 'rank') {
         const info = getUserRank(message.author.id);
         await safeReply(message,
-          `> sudo status --user ${message.author.username}\n` +
-          `Rank: **${info.rank}** ${rankBar(info.rankIndex)}\n` +
-          `Commands run: **${info.uses}**`
+          `**$sudo status** — ${escapeMd(message.author.username)}\n` +
+          `rank: **${info.rank}** ${gauge(info.rankIndex + 1, 5)}\n` +
+          `uses: **${info.uses}**`
         );
         return;
       }
 
       if (cmdLow === 'commands') {
         await safeReply(message,
-          'Try things like `$sudo sleep`, `$sudo homework`, `$sudo crush`, `$sudo motivation`.\n' +
-          'Type `$sudo rank` to see your level. Use `/help` for the full guide.'
+          '**Try:** sleep · homework · crush · motivation · focus · hack <user>\n' +
+          '*rank → see your level · /help → full guide*'
         );
         return;
       }
@@ -144,7 +140,7 @@ export function registerMessageHandler(client) {
 
       if (!route) {
         logUnknownCommand(commandText);
-        await safeReply(message, fallback(commandText));
+        await safeReply(message, lightLine(commandText, fallback(commandText)));
         return;
       }
 
@@ -155,7 +151,8 @@ export function registerMessageHandler(client) {
         // JS commands (e.g. hack) handle their own reply
         await route.cmd.execute(message, route.args, { rankInfo });
       } else {
-        await safeReply(message, pickResponse(route.cmd, route.cmdName, message.author.id, rankInfo));
+        const reply = pickResponse(route.cmd, route.cmdName, message.author.id, rankInfo);
+        await safeReply(message, lightLine(commandText, reply));
       }
 
       // Rank-up DM

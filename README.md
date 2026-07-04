@@ -2,10 +2,8 @@
 
 Sudo is a playful, open-source Discord bot. Type `$sudo <anything>` and it responds as if it just ran your request as a root terminal command — for laughs, not for real.
 
-```
-$sudo i cant sleep
+> **$sudo** i cant sleep
 > Permission denied. Your brain doesn't have sudo access to itself.
-```
 
 No monetization, no data collection beyond what's needed to track rank. Free to self-host or contribute to.
 
@@ -102,6 +100,7 @@ If you maintain a running instance with `OWNER_ID` set, you can also add command
 - `handlers/rankSystem.js` — tracks usage and rank per user
 - `handlers/moderationHandler.js` — quietly redirects messages that signal real distress toward actual support resources, instead of joking
 - `handlers/unknownLogger.js` — logs anything unmatched so popular requests can be added later, and surfaces the best auto-generated combos for promotion into permanent responses
+- `utils/terminal.js` — shared helpers behind the terminal look (gauge, progress bar, the boot banner). Mostly natural Discord markdown now, not ASCII boxes — see commit history if you want the boxed v1 back for something.
 - `data/commands.json` — the command pool (community-editable)
 - `data/harm-signals.json` — self-harm patterns the moderation handler watches for, and the support message it sends
 

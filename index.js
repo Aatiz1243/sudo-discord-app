@@ -10,6 +10,7 @@ import { loadSignals }            from './handlers/moderationHandler.js';
 import { startWeeklyTimer }       from './handlers/unknownLogger.js';
 import { registerMessageHandler } from './handlers/messageHandler.js';
 import { startStatusRotation }    from './utils/status.js';
+import { WORDMARK }               from './utils/terminal.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -81,6 +82,15 @@ client.once(Events.ClientReady, () => {
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 (async function main() {
+  let version = '';
+  try {
+    const pkg = JSON.parse(await fsPromises.readFile(path.join(__dirname, 'package.json'), 'utf8'));
+    version = pkg.version ?? '';
+  } catch { /* not critical — banner still prints without a version */ }
+
+  console.log('\n' + WORDMARK + '\n');
+  console.log(version ? `  v${version} — a terminal that isn't one` : `  a terminal that isn't one`);
+  console.log('─'.repeat(24) + '\n');
   console.log('🚀  Starting Sudo...');
 
   loadSignals();           // load harm/hate detection patterns
